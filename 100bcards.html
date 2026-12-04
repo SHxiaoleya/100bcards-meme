@@ -707,7 +707,7 @@ dialog::backdrop{background:#1a141f73}
 .offer.free.famous-offer .offer-name{letter-spacing:.045em;overflow-wrap:anywhere}
 .market-grid .claim{height:28px;font-size:11px;letter-spacing:.1em;text-indent:.1em}
 
-.free-timer{margin:0 0 8px}
+.free-timer{margin:0 0 8px}.offer.free{position:relative}.free-switch{position:absolute;top:7px;right:9px;z-index:2;display:flex;align-items:center;gap:4px;padding:4px 9px;border:0;border-radius:9px;font-size:10.5px;font-weight:750;letter-spacing:.02em;max-width:46%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#6a4f22;background:#fffdf6cc;box-shadow:inset 0 0 0 1px #d9b97a80}.free-switch:active{background:#fff}.free-switch-arrow{font-size:12px;line-height:1;opacity:.75}
 
 /* share and gift */
 .share-row{display:flex;justify-content:center;margin-top:12px}
@@ -1112,7 +1112,7 @@ body.fresh .lang-button,body.fresh .about-button{visibility:visible}
 .about-button{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:99px;color:var(--muted,#7a7066);background:transparent;box-shadow:inset 0 0 0 1px #221b2524;cursor:pointer}
 .about-button svg{width:14px;height:14px}
 .about-button:active{transform:scale(.95)}
-.about-links{display:grid;gap:6px}.about-nav{display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;background:#221b2508;box-shadow:inset 0 0 0 1px #221b2514;font-size:14px;font-weight:650}.about-nav-icon{display:flex}.about-nav-icon svg{width:17px;height:17px}.about-chevron{margin-left:auto;font-size:20px;color:var(--muted)}.about-nav:active{transform:scale(.98)}
+.about-links{display:grid;gap:6px}.save-line{margin:14px 2px 8px;font-size:12px;line-height:1.6;color:#6f6a80}.save-tools{display:flex;gap:8px}.save-tools .claim{flex:1}.save-msg{margin:8px 2px 0;font-size:12px;line-height:1.5;color:#8b8599;min-height:1em}.about-nav{display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;color:var(--ink);text-decoration:none;background:#221b2508;box-shadow:inset 0 0 0 1px #221b2514;font-size:14px;font-weight:650}.about-nav-icon{display:flex}.about-nav-icon svg{width:17px;height:17px}.about-chevron{margin-left:auto;font-size:20px;color:var(--muted)}.about-nav:active{transform:scale(.98)}
 @media(max-width:360px){.home-foot .foot-left{gap:4px}.lang-button{max-width:104px;overflow:hidden}.lang-button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 
 html:not(:lang(zh)):not(:lang(zh-Hant)):not(:lang(ja)):not(:lang(ko)) .entry{letter-spacing:.01em;gap:5px;padding:0 6px;min-width:0}
@@ -9656,7 +9656,7 @@ function load(){
     if(raw.baseLimited!==true)packs['base:1']=BASE_START; // the basic pack used to be endless: every player starts the limited version with ten
     const currentPack=validPackKey(raw.currentPack)&&packs[raw.currentPack]?raw.currentPack:(Object.keys(packs)[0]??'base:1');
     const rm=raw.market,str=v=>typeof v==='string'?v.slice(0,24):'';
-    const market=rm&&Array.isArray(rm.offers)&&rm.offers.length===6&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0}:null;
+    const market=rm&&Array.isArray(rm.offers)&&rm.offers.length===6&&rm.offers.every(validPackKey)?{slot:str(rm.slot),offers:rm.offers.slice(),claimed:Array.isArray(rm.claimed)?rm.claimed.filter(i=>Number.isInteger(i)&&i>=0&&i<6):[],goldClaimLevel:readGoldClaimLevel(rm),baseAt:Number.isFinite(rm.baseAt)?rm.baseAt:0,freePick:rm.freePick==='meme'?'meme':'gold'}:null;
     const rt=raw.trophy,cnt=v=>Number.isSafeInteger(v)&&v>=0?v:0,cmap=(o,max)=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).filter(([k,v])=>k.length<12&&Number.isSafeInteger(v)&&v>=0&&v<max).slice(0,80));
     const trophy=rt&&typeof rt==='object'?{seen:cmap(rt.seen,20),n:rt.n&&typeof rt.n==='object'?cmap(rt.n,1e9):null,legacy:rt.n?undefined:{market:cnt(rt.market),gifts:cnt(rt.gifts),ads:cnt(rt.ads),streak:cnt(rt.streak)},kinds:Array.isArray(rt.kinds)?rt.kinds.filter(k=>typeof k==='string'&&!!PACK_KINDS[k]).slice(0,200):[],day:typeof rt.day==='string'?rt.day.slice(0,12):''}:null;
     const level=raw.level&&Number.isSafeInteger(raw.level.lv)&&raw.level.lv>=1&&Number.isInteger(raw.level.charge)&&raw.level.charge>=0&&raw.level.charge<10?{lv:raw.level.lv,charge:raw.level.charge,tints:Array.isArray(raw.level.tints)?raw.level.tints.slice(0,raw.level.charge).map(t=>Math.max(0,Math.min(4,t|0))):[]}:{lv:1,charge:0,tints:[]};
@@ -13285,7 +13285,7 @@ function restock(market){
 }
 function marketState(now=Date.now()){
   const slot=slotKey(now);
-  const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,baseAt:0};
+  const m=save.market??={slot:'',offers:[],claimed:[],goldClaimLevel:0,baseAt:0,freePick:'gold'};
   if(m.slot!==slot||m.offers.length!==6){m.slot=slot;restock(m);storeSave();}
   return m;
 }
@@ -13320,7 +13320,9 @@ function tickMarket(){
   if(box&&box.classList.contains('taken')!==(left>0))renderBaseOffer();
   else if(left)byId('baseTimer').innerHTML=`重置 <b>${pad(Math.ceil(left/1000))}</b>`;
 }
-const MARKET_FREE='goldFamous:1';
+const MARKET_FREE='goldFamous:1',MARKET_MEME='meme:1';
+// 免费位默认给黄金名人包，玩家可以切换成网络迷因包
+const freePick=m=>m&&m.freePick==='meme'?MARKET_MEME:MARKET_FREE;
 const FREE_CLAIM_LABEL='免费领取<i class="entry-badge" aria-hidden="true">1</i>';
 function renderBaseOffer(){
   const left=baseLeft(marketState());let box=byId('baseOffer');
@@ -13332,11 +13334,11 @@ function renderBaseOffer(){
   mountMiniPack(box.querySelector('canvas'),BASE_GIFT,1.1,.05);
 }
 function renderMarket(state=marketState()){
-  const gold=goldTaken(state),free=byId('marketFree'),grid=byId('marketGrid');
+  const gold=goldTaken(state),free=byId('marketFree'),grid=byId('marketGrid'),freeKey=freePick(state),otherKey=freeKey===MARKET_FREE?MARKET_MEME:MARKET_FREE;
   free.querySelectorAll('canvas').forEach(unmountMiniPack);
   grid.querySelectorAll('canvas').forEach(unmountMiniPack);
-  free.innerHTML=`<div class="offer free famous-offer${gold?' locked':''}"><div class="offer-pack"><canvas data-mini="${MARKET_FREE}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">${packKind(MARKET_FREE).name}</div><p class="market-timer free-timer" id="freeTimer">${goldNeed(state)}级可免费领取</p><button type="button" class="claim" data-free ${gold?'disabled':''}>${FREE_CLAIM_LABEL}</button></div></div>`;
-  mountMiniPack(free.querySelector('canvas'),MARKET_FREE,.4,-.05);
+  free.innerHTML=`<div class="offer free famous-offer${gold?' locked':''}"><button type="button" class="free-switch" data-free-switch aria-label="切换免费包"><span class="free-switch-arrow" aria-hidden="true">⇄</span><span>${packKind(otherKey).name}</span></button><div class="offer-pack"><canvas data-mini="${freeKey}" aria-hidden="true"></canvas></div><div class="free-side"><div class="offer-name">${packKind(freeKey).name}</div><p class="market-timer free-timer" id="freeTimer">${goldNeed(state)}级可免费领取</p><button type="button" class="claim" data-free ${gold?'disabled':''}>${FREE_CLAIM_LABEL}</button></div></div>`;
+  mountMiniPack(free.querySelector('canvas'),freeKey,.4,-.05);
   renderBaseOffer();
   grid.dataset.slot=state.slot;
   grid.innerHTML=state.offers.map((key,i)=>{
@@ -13356,19 +13358,25 @@ function animateMarketClaim(button,tier){
 }
 function claimGoldPack(button,state){
   if(goldTaken(state))return;
+  const key=freePick(state);
   state.goldClaimLevel=Math.max(state.goldClaimLevel??0,save.level.lv);
-  save.packs[MARKET_FREE]=(save.packs[MARKET_FREE]??0)+1;
+  save.packs[key]=(save.packs[key]??0)+1;
   storeSave();sfx('claim');trophyBump('market');
-  const offer=animateMarketClaim(button,SHELF_TIER.gold);
+  const offer=animateMarketClaim(button,key===MARKET_MEME?SHELF_TIER.purple:SHELF_TIER.gold);
   button.disabled=true;
   byId('freeTimer').textContent=goldNeed(state)+'级可免费领取';
   setTimeout(()=>{
-    offer.classList.remove('claiming');
-    const locked=goldTaken(state);
-    offer.classList.toggle('locked',locked);
-    button.disabled=locked;
+    if(screen==='market')renderMarket(state);
+    else offer.classList.remove('claiming');
   },520);
   updateMarketDot();
+}
+function switchFreePack(){
+  const state=marketState();
+  state.freePick=freePick(state)===MARKET_MEME?'gold':'meme';
+  storeSave();
+  sfx('tick');
+  renderMarket(state);
 }
 function showMarket(){
   if(opening||chestBusy||screen==='market')return;
@@ -13376,6 +13384,12 @@ function showMarket(){
   clearInterval(marketTimer);marketTimer=setInterval(()=>{if(screen==='market')tickMarket();else clearInterval(marketTimer);},1000);
 }
 byId('marketButton').addEventListener('click',showMarket);
+byId('marketView').addEventListener('click',event=>{
+  const b=event.target.closest('[data-free-switch]');
+  if(!b)return;
+  event.preventDefault();
+  switchFreePack();
+});
 byId('marketView').addEventListener('click',event=>{
   const button=event.target.closest('[data-claim],[data-free],[data-base]');
   if(!button||button.disabled)return;
@@ -14364,12 +14378,68 @@ const paintAboutButton=()=>{
 Object.assign(I18N.en.words,{'关于':'About','隐私政策':'Privacy policy','联系':'Contact'});
 document.addEventListener('langchange',paintLangButton);
 document.addEventListener('langchange',paintAboutButton);
+function saveFileName(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return '100bcards-save-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
+}
+function saveSay(text){const m=byId('saveMsg');if(m)m.textContent=text;}
+function readStore(){try{return localStorage.getItem(STORE);}catch{return null;}}
+function exportSave(){
+  const text=readStore();
+  if(!text){saveSay('这个浏览器读不到本地存储，导出失败');return;}
+  const name=saveFileName();
+  try{
+    let url;
+    if(typeof URL.createObjectURL==='function'&&typeof Blob==='function')url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    else url='data:application/json;charset=utf-8,'+encodeURIComponent(text);
+    const a=document.createElement('a');
+    a.href=url;a.download=name;a.rel='noopener';a.style.display='none';
+    document.body.appendChild(a);a.click();a.remove();
+    if(url.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(url),4000);
+    const keys=JSON.parse(text).keys??[];
+    saveSay('已导出 '+name+'（'+keys.length+' 张卡），在文件的下载目录里');
+  }catch(e){saveSay('导出失败：'+(e&&e.message||e));}
+}
+function importSave(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let data;
+    try{data=JSON.parse(String(reader.result));}catch{return saveSay('这不是存档文件');}
+    if(!data||typeof data!=='object'||!Array.isArray(data.keys))return saveSay('存档格式不对，没有写入');
+    try{
+      const old=readStore();
+      if(old)localStorage.setItem(STORE+'-backup',old);
+      localStorage.setItem(STORE,JSON.stringify(data));
+    }catch{return saveSay('浏览器不允许写入本地存储，导入失败');}
+    saveSay('已导入 '+data.keys.length+' 张卡，正在重新载入…');
+    setTimeout(()=>location.reload(),700);
+  };
+  reader.onerror=()=>saveSay('读取文件失败');
+  reader.readAsText(file);
+}
 function showAbout(){
+  let count='—',lv='—';
+  try{ // 以真正存下来的那份为准，避免和导出内容对不上
+    const raw=readStore(),data=raw?JSON.parse(raw):save;
+    count=(data.keys??[]).length;lv=data.level?.lv??'—';
+  }catch{count=(save.keys??[]).length;lv=save.level?.lv??'—';}
   openDialog('关于',`<nav class="about-links">
     <a class="about-nav" href="/privacy" target="_blank" rel="noopener"><span class="about-nav-icon">${icon('shield')}</span><span>隐私政策</span><span class="about-chevron" aria-hidden="true">›</span></a>
     <a class="about-nav" href="/contact" target="_blank" rel="noopener"><span class="about-nav-icon">${icon('mail')}</span><span>联系</span><span class="about-chevron" aria-hidden="true">›</span></a>
-  </nav>`);
+  </nav><p class="save-line">存档保存在这个浏览器里（同一地址下的各份 HTML 共用一份存档）：<b>${count}</b> 张卡 · <b>${lv}</b> 级</p>
+  <div class="save-tools"><button type="button" class="claim" data-save="export">导出存档</button><button type="button" class="claim" data-save="import">导入存档</button></div>
+  <p class="save-msg" id="saveMsg"></p>
+  <input type="file" id="saveFile" accept="application/json,.json" hidden>`);
 }
+byId('dialogBody').addEventListener('click',event=>{
+  const b=event.target.closest('[data-save]');if(!b)return;
+  if(b.dataset.save==='export')exportSave();
+  else byId('saveFile')?.click();
+});
+byId('dialogBody').addEventListener('change',event=>{
+  if(event.target&&event.target.id==='saveFile')importSave(event.target.files?.[0]);
+});
 byId('aboutButton').addEventListener('click',()=>{
   sfx('nav');
   showAbout();
